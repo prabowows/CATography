@@ -2,8 +2,20 @@
 <html class="light" lang="id">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <title>CATography - Smart Location & Business Mapping</title>
+    <meta name="description" content="Find Your Purrrr-fect Business Location. Pemetaan kompetitor dan analisis potensi lokasi usaha berbasis peta GIS."/>
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="/manifest.json"/>
+    <meta name="theme-color" content="#e47127"/>
+    <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg"/>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+    <meta name="apple-mobile-web-app-title" content="CATography"/>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -188,7 +200,11 @@
             </div>
 
             <!-- Header Right Controls -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="pwaInstallBtn" type="button" class="hidden px-3 py-1.5 bg-primary/10 hover:bg-primary hover:text-on-primary text-primary border border-primary/25 rounded-full transition-all duration-200 items-center gap-1.5 text-xs font-bold cursor-pointer">
+                    <span class="material-symbols-outlined text-base">install_mobile</span>
+                    <span>Install App</span>
+                </button>
                 <button id="toggleHistoryModalBtn" class="p-2 text-on-surface-variant hover:text-primary transition-colors duration-200 rounded-full hover:bg-surface-container flex items-center gap-1 text-xs font-medium">
                     <span class="material-symbols-outlined text-xl">history</span>
                     <span class="hidden md:inline">Riwayat CSV</span>
@@ -778,6 +794,35 @@
         </div>
     </div>
 
+    <!-- iOS PWA Install Guide Modal -->
+    <div id="iosInstallModal" class="fixed inset-0 bg-black/45 backdrop-blur-sm z-[90] hidden flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <img src="/static/icons/icon-192.png" alt="CATography" class="w-10 h-10 rounded-xl shadow-sm"/>
+                    <div>
+                        <h3 class="text-sm font-bold text-on-surface">Install CATography</h3>
+                        <p class="text-[11px] text-on-surface-variant">Tambahkan ke layar utama iPhone/iPad</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="text-on-surface-variant hover:text-on-surface p-1">
+                    <span class="material-symbols-outlined text-xl">close</span>
+                </button>
+            </div>
+            <ol class="text-xs text-on-surface-variant space-y-2.5 leading-relaxed">
+                <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center shrink-0">1</span>
+                    <span>Ketuk tombol <strong class="text-on-surface">Share</strong> (<span class="font-mono">⎋</span>) di bar bawah Safari.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center shrink-0">2</span>
+                    <span>Gulir ke bawah lalu pilih <strong class="text-on-surface">Add to Home Screen</strong> (Tambahkan ke Layar Utama).</span>
+                </li>
+            </ol>
+            <button type="button" onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full py-2.5 bg-primary text-on-primary rounded-xl text-xs font-bold">Mengerti</button>
+        </div>
+    </div>
+
     <!-- Progress Indicator Overlay -->
     <div id="progressOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-md z-50 hidden flex items-center justify-center">
         <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl text-center flex flex-col items-center gap-2">
@@ -888,7 +933,68 @@
             initSiteModeControls();
             initModeCardsCarousel();
             initSplashScreen();
+            initPWA();
+
+            // Support PWA App Shortcuts (?mode=site or ?mode=competitor)
+            const initialMode = new URLSearchParams(window.location.search).get('mode');
+            if (initialMode === 'site') {
+                switchAppMode('site');
+            }
         });
+
+        // PWA Registration & Install Prompt Controller
+        let deferredInstallPrompt = null;
+
+        function initPWA() {
+            // 1. Register Service Worker at root scope
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+                        console.warn('Service Worker registration skipped:', err);
+                    });
+                });
+            }
+
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (!installBtn) return;
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) return;
+
+            const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+            if (isIos) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('inline-flex');
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('inline-flex');
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        installBtn.classList.add('hidden');
+                        installBtn.classList.remove('inline-flex');
+                    }
+                    deferredInstallPrompt = null;
+                } else if (isIos) {
+                    const modal = document.getElementById('iosInstallModal');
+                    if (modal) modal.classList.remove('hidden');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('inline-flex');
+            });
+        }
 
         // Splash Screen Controller
         let splashDismissed = false;
