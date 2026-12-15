@@ -4,14 +4,25 @@ import time
 import csv
 import requests
 from flask import Flask, render_template, request, jsonify, send_from_directory
+from site_analyzer import (
+    SiteCache,
+    compute_site_analysis,
+    fetch_nearby_places,
+    load_profiles,
+)
 
 app = Flask(__name__)
 
-# Directory where CSVs will be saved (uses /tmp on Vercel serverless)
-if os.environ.get('VERCEL') or not os.access(os.path.dirname(os.path.abspath(__file__)), os.W_OK):
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Directory where CSVs and SQLite cache will be saved (uses /tmp on Vercel serverless)
+if os.environ.get('VERCEL') or not os.access(BASE_DIR, os.W_OK):
     DATA_DIR = '/tmp'
 else:
-    DATA_DIR = os.path.dirname(os.path.abspath(__file__))
+    DATA_DIR = BASE_DIR
+
+SITE_CACHE = SiteCache(DATA_DIR)
+OSM_HEADERS = {"User-Agent": "CATography/1.0 (https://github.com/prabowows/CATography)"}
 
 BASE_URL = "https://maps.googleapis.com/maps/api/place/"
 
@@ -426,6 +437,186 @@ def fetch_single_place_reviews():
             return jsonify({"error": err_msg}), 400
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+def _extract_city_region(address_dict):
+    if not address_dict:
+        return ""
+    for key in ("county", "city", "town", "municipality", "state_district", "city_district", "state"):
+        val = address_dict.get(key)
+        if val:
+            return val
+    return ""
+
+
+@app.route('/api/geocode', methods=['GET'])
+def geocode_address():
+    q = (request.args.get('q') or '').strip()
+    if len(q) < 2:
+        return jsonify({"success": True, "results": []})
+
+    results = []
+    # Primary: OSM Nominatim (100% free, filtered to Indonesia)
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": q,
+                "format": "json",
+                "addressdetails": 1,
+                "countrycodes": "id",
+                "limit": 6,
+                "accept-language": "id",
+            },
+            headers=OSM_HEADERS,
+            timeout=8,
+        )
+        if resp.status_code == 200:
+            for item in resp.json():
+                addr = item.get("address") or {}
+                short_name = item.get("name") or item.get("display_name", "").split(",")[0]
+                results.append({
+                    "name": short_name,
+                    "display_name": item.get("display_name", short_name),
+                    "lat": float(item["lat"]),
+                    "lng": float(item["lon"]),
+                    "city_region": _extract_city_region(addr),
+                })
+    except Exception as e:
+        print(f"[WARN] Nominatim geocode failed: {e}")
+
+    # Fallback: Photon (Komoot OSM) if Nominatim returns empty or fails
+    if not results:
+        try:
+            resp = requests.get(
+                "https://photon.komoot.io/api/",
+                params={"q": f"{q} Indonesia", "limit": 6},
+                headers=OSM_HEADERS,
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                for feat in resp.json().get("features", []):
+                    props = feat.get("properties") or {}
+                    coords = (feat.get("geometry") or {}).get("coordinates") or []
+                    if len(coords) < 2:
+                        continue
+                    if props.get("countrycode") and props.get("countrycode").upper() != "ID":
+                        continue
+                    name = props.get("name") or props.get("street") or q
+                    parts = [p for p in [name, props.get("street"), props.get("city") or props.get("county"), props.get("state")] if p]
+                    results.append({
+                        "name": name,
+                        "display_name": ", ".join(dict.fromkeys(parts)),
+                        "lat": float(coords[1]),
+                        "lng": float(coords[0]),
+                        "city_region": props.get("county") or props.get("city") or props.get("state") or "",
+                    })
+        except Exception as e:
+            print(f"[WARN] Photon geocode fallback failed: {e}")
+
+    return jsonify({"success": True, "results": results})
+
+
+@app.route('/api/reverse_geocode', methods=['GET'])
+def reverse_geocode():
+    try:
+        lat = float(request.args.get('lat'))
+        lng = float(request.args.get('lng'))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid lat/lng"}), 400
+
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/reverse",
+            params={
+                "lat": lat,
+                "lon": lng,
+                "format": "json",
+                "addressdetails": 1,
+                "accept-language": "id",
+            },
+            headers=OSM_HEADERS,
+            timeout=8,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            addr = data.get("address") or {}
+            road = addr.get("road") or addr.get("neighbourhood") or addr.get("suburb") or addr.get("village")
+            area = addr.get("suburb") or addr.get("village") or addr.get("city_district") or addr.get("county") or addr.get("city")
+            short_parts = [p for p in [road, area] if p]
+            short_name = ", ".join(dict.fromkeys(short_parts)) if short_parts else data.get("display_name", f"{lat:.5f}, {lng:.5f}")
+            return jsonify({
+                "success": True,
+                "short_name": short_name,
+                "display_name": data.get("display_name", short_name),
+                "city_region": _extract_city_region(addr),
+            })
+    except Exception as e:
+        print(f"[WARN] Reverse geocode error: {e}")
+
+    return jsonify({
+        "success": True,
+        "short_name": f"{lat:.5f}, {lng:.5f}",
+        "display_name": f"Koordinat {lat:.5f}, {lng:.5f}",
+        "city_region": "",
+    })
+
+
+@app.route('/api/analyze_site', methods=['POST'])
+def analyze_site():
+    data = request.json or {}
+    try:
+        lat = float(data.get('lat'))
+        lng = float(data.get('lng'))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Koordinat lokasi (lat, lng) wajib valid."}), 400
+
+    try:
+        radius = int(data.get('radius', 1000))
+    except (TypeError, ValueError):
+        radius = 1000
+    radius = max(200, min(3000, radius))
+    force_refresh = bool(data.get('force_refresh', False))
+
+    try:
+        profiles = load_profiles(BASE_DIR)
+        cached_places = None if force_refresh else SITE_CACHE.get(lat, lng, radius)
+
+        if cached_places is not None:
+            raw_places = cached_places
+            is_cached = True
+            api_calls_used = 0
+            warnings = []
+        else:
+            raw_places, api_calls_used, warnings = fetch_nearby_places(
+                lat, lng, radius, GOOGLE_PLACES_API_KEY, profiles
+            )
+            SITE_CACHE.set(lat, lng, radius, raw_places)
+            is_cached = False
+
+        analysis = compute_site_analysis(lat, lng, radius, raw_places, profiles)
+
+        return jsonify({
+            "success": True,
+            "center": {"lat": lat, "lng": lng},
+            "radius": radius,
+            "dna": analysis["dna"],
+            "recommendations": analysis["recommendations"],
+            "landmarks": analysis["landmarks"],
+            "existing_businesses": analysis["existing_businesses"],
+            "meta": {
+                "cached": is_cached,
+                "api_calls_used": api_calls_used,
+                "sku": "Nearby Search Pro",
+                "total_landmarks": len(analysis["landmarks"]),
+                "total_businesses": len(analysis["existing_businesses"]),
+                "warnings": warnings,
+            },
+        })
+    except Exception as e:
+        print(f"[ERROR] analyze_site failed: {e}")
+        return jsonify({"error": str(e)}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)

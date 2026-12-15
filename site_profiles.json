@@ -1,0 +1,233 @@
+{
+  "constants": {
+    "distance_decay_meters": 500,
+    "demand_half_saturation": 0.60,
+    "max_competition_penalty": 30,
+    "gap_bonus_points": 8,
+    "gap_bonus_min_demand": 58,
+    "gap_bonus_max_effective_competitors": 1.0,
+    "cache_ttl_seconds": 86400
+  },
+  "anchor_categories": {
+    "education": {
+      "label": "Education",
+      "label_id": "Pendidikan",
+      "icon": "school",
+      "color": "#2563eb",
+      "k": 2.0,
+      "google_types": [
+        "university",
+        "school",
+        "secondary_school",
+        "primary_school",
+        "preschool"
+      ]
+    },
+    "health": {
+      "label": "Health & Wellness",
+      "label_id": "Kesehatan",
+      "icon": "local_hospital",
+      "color": "#dc2626",
+      "k": 2.0,
+      "google_types": [
+        "hospital",
+        "medical_clinic",
+        "dental_clinic",
+        "doctor"
+      ]
+    },
+    "business_gov": {
+      "label": "Business & Gov",
+      "label_id": "Perkantoran & Bank",
+      "icon": "corporate_fare",
+      "color": "#7c3aed",
+      "k": 3.0,
+      "google_types": [
+        "corporate_office",
+        "local_government_office",
+        "bank",
+        "post_office"
+      ]
+    },
+    "transport": {
+      "label": "Transportation",
+      "label_id": "Transportasi",
+      "icon": "directions_transit",
+      "color": "#0891b2",
+      "k": 2.0,
+      "google_types": [
+        "train_station",
+        "bus_station",
+        "transit_station",
+        "subway_station"
+      ]
+    },
+    "housing": {
+      "label": "Housing & Community",
+      "label_id": "Hunian & Komunitas",
+      "icon": "apartment",
+      "color": "#16a34a",
+      "k": 3.0,
+      "google_types": [
+        "apartment_complex",
+        "apartment_building",
+        "housing_complex",
+        "mosque",
+        "church"
+      ]
+    },
+    "shopping_rec": {
+      "label": "Shopping & Recreation",
+      "label_id": "Pusat Belanja & Wisata",
+      "icon": "local_mall",
+      "color": "#db2777",
+      "k": 2.5,
+      "google_types": [
+        "shopping_mall",
+        "market",
+        "tourist_attraction",
+        "park"
+      ]
+    }
+  },
+  "business_sectors": {
+    "food_drink": {
+      "label": "Food & Drink",
+      "label_id": "Kuliner, Kafe & Minuman",
+      "icon": "restaurant",
+      "color": "#e47127",
+      "saturation_threshold": 8,
+      "search_keyword": "Kafe dan Restoran",
+      "weights": {
+        "education": 1.3,
+        "health": 1.0,
+        "business_gov": 1.3,
+        "transport": 0.8,
+        "housing": 0.7,
+        "shopping_rec": 1.0
+      },
+      "google_types": [
+        "coffee_shop",
+        "cafe",
+        "restaurant",
+        "bakery",
+        "fast_food_restaurant",
+        "meal_takeaway"
+      ]
+    },
+    "services": {
+      "label": "Services",
+      "label_id": "Jasa Harian & Penunjang",
+      "icon": "home_repair_service",
+      "color": "#ea580c",
+      "saturation_threshold": 5,
+      "search_keyword": "Laundry dan Barbershop",
+      "weights": {
+        "education": 1.3,
+        "health": 0.6,
+        "business_gov": 1.0,
+        "transport": 0.4,
+        "housing": 1.3,
+        "shopping_rec": 0.4
+      },
+      "google_types": [
+        "laundry",
+        "barber_shop",
+        "beauty_salon",
+        "hair_salon",
+        "courier_service",
+        "car_repair",
+        "car_wash"
+      ]
+    },
+    "shopping_retail": {
+      "label": "Shopping / Retail",
+      "label_id": "Ritel, Minimarket & Kebutuhan Harian",
+      "icon": "storefront",
+      "color": "#d97706",
+      "saturation_threshold": 6,
+      "search_keyword": "Minimarket dan Toko",
+      "weights": {
+        "education": 0.9,
+        "health": 0.8,
+        "business_gov": 0.7,
+        "transport": 1.0,
+        "housing": 1.2,
+        "shopping_rec": 0.6
+      },
+      "google_types": [
+        "convenience_store",
+        "supermarket",
+        "grocery_store",
+        "book_store",
+        "florist",
+        "gift_shop",
+        "clothing_store"
+      ]
+    },
+    "health_support": {
+      "label": "Health & Wellness",
+      "label_id": "Penunjang Kesehatan & Kebugaran",
+      "icon": "medical_services",
+      "color": "#ef4444",
+      "saturation_threshold": 4,
+      "search_keyword": "Apotek",
+      "weights": {
+        "education": 0.3,
+        "health": 1.5,
+        "business_gov": 0.4,
+        "transport": 0.2,
+        "housing": 0.9,
+        "shopping_rec": 0.3
+      },
+      "google_types": [
+        "pharmacy",
+        "drugstore",
+        "spa"
+      ]
+    },
+    "sports_leisure": {
+      "label": "Sports & Leisure",
+      "label_id": "Olahraga, Gym & Rekreasi",
+      "icon": "fitness_center",
+      "color": "#059669",
+      "saturation_threshold": 3,
+      "search_keyword": "Gym dan Fitness",
+      "weights": {
+        "education": 1.0,
+        "health": 0.3,
+        "business_gov": 1.0,
+        "transport": 0.2,
+        "housing": 1.1,
+        "shopping_rec": 0.7
+      },
+      "google_types": [
+        "gym",
+        "fitness_center",
+        "sports_club"
+      ]
+    },
+    "lodging": {
+      "label": "Lodging",
+      "label_id": "Penginapan, Hotel & Kos Harian",
+      "icon": "hotel",
+      "color": "#6366f1",
+      "saturation_threshold": 4,
+      "search_keyword": "Hotel dan Penginapan",
+      "weights": {
+        "education": 0.4,
+        "health": 1.1,
+        "business_gov": 0.7,
+        "transport": 1.3,
+        "housing": 0.2,
+        "shopping_rec": 1.1
+      },
+      "google_types": [
+        "hotel",
+        "lodging",
+        "guest_house",
+        "motel"
+      ]
+    }
+  }
+}

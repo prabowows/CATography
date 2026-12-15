@@ -95,9 +95,89 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.02); }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(113,122,109,0.25); border-radius: 99px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(113,122,109,0.45); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .site-pin-marker {
+            display: flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 9999px;
+            background: #e47127; color: #ffffff; border: 3px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(228, 113, 39, 0.45);
+            cursor: grab;
+        }
+        .site-poi-marker {
+            display: flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 9999px;
+            color: #ffffff; border: 2px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+        }
+        .site-biz-marker {
+            display: flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 9999px;
+            background: #ffffff; border: 2.5px solid #e47127; color: #e47127;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+        /* Splash Screen Animations */
+        @keyframes splashPop {
+            0% { opacity: 0; transform: scale(0.72) translateY(10px); }
+            65% { opacity: 1; transform: scale(1.05) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes splashFadeUp {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes splashBarLoad {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .splash-content { opacity: 0; }
+        #splashScreen.splash-ready .splash-content { opacity: 1; }
+        #splashScreen.splash-ready .splash-logo-anim { animation: splashPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        #splashScreen.splash-ready .splash-title-anim { opacity: 0; animation: splashFadeUp 0.55s ease-out 0.16s forwards; }
+        #splashScreen.splash-ready .splash-tagline-anim { opacity: 0; animation: splashFadeUp 0.55s ease-out 0.30s forwards; }
+        #splashScreen.splash-ready .splash-bar-anim { animation: splashBarLoad 1.45s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards; }
+        #splashScreen.splash-exit {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="bg-surface text-on-surface min-h-screen flex flex-col">
+
+    <!-- Splash Screen Overlay -->
+    <div id="splashScreen" onclick="dismissSplash()" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center bg-gradient-to-br from-[#fffaf6] via-[#f7f9fb] to-[#ffe5d6]/75 transition-all duration-500 ease-out cursor-pointer select-none">
+        <!-- Soft Ambient Glow -->
+        <div class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none"></div>
+
+        <div class="splash-content relative z-10 flex flex-col items-center">
+            <!-- Logo Emblem (Inline SVG so it renders instantaneously without font flash) -->
+            <div class="splash-logo-anim w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-primary text-on-primary flex items-center justify-center shadow-[0_16px_36px_-8px_rgba(228,113,39,0.55)] border-4 border-white/80 mb-5">
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="4.5" cy="9.5" r="2.5"/>
+                    <circle cx="9" cy="5.5" r="2.5"/>
+                    <circle cx="15" cy="5.5" r="2.5"/>
+                    <circle cx="19.5" cy="9.5" r="2.5"/>
+                    <path d="M17.34 14.86c-.87-1.02-1.6-1.89-2.48-2.91-.46-.54-1.05-1.08-1.75-1.32-.11-.04-.22-.07-.33-.09-.25-.04-.52-.04-.78-.04s-.53 0-.79.05c-.11.02-.22.05-.33.09-.7.24-1.28.78-1.75 1.32-.87 1.02-1.6 1.89-2.48 2.91-1.31 1.31-2.92 2.76-2.62 4.79.29 1.02 1.02 2.03 2.33 2.32.73.15 3.06-.44 5.54-.44h.18c2.48 0 4.81.58 5.54.44 1.31-.29 2.04-1.31 2.33-2.32.31-2.04-1.3-3.49-2.61-4.8z"/>
+                </svg>
+            </div>
+
+            <!-- Brand Name -->
+            <h1 class="splash-title-anim text-4xl sm:text-5xl font-black text-primary tracking-tight" style="font-family: 'Outfit', sans-serif;">
+                CATography
+            </h1>
+
+            <!-- Tagline -->
+            <p class="splash-tagline-anim text-sm sm:text-base font-semibold text-on-surface-variant mt-2 max-w-xs sm:max-w-md tracking-tight">
+                Find Your Purrrr-fect Business Location
+            </p>
+
+            <!-- Subtle Progress Accent -->
+            <div class="splash-tagline-anim w-36 h-1.5 bg-primary/15 rounded-full overflow-hidden mt-6">
+                <div class="splash-bar-anim h-full bg-primary rounded-full w-0"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- Top Header Bar -->
     <header class="bg-surface/85 backdrop-blur-md w-full sticky top-0 z-50 border-b border-outline-variant/30">
@@ -141,6 +221,56 @@
                 Seperti kucing yang selalu tahu tempat terbaik untuk singgah, platform intelijen lokasi kami membantu Anda menemukan peluang bisnis paling menjanjikan. Didukung analisis geografis berbasis AI, Anda dapat mengeksplorasi lokasi potensial, memantau kepadatan kompetitor, serta mengukur peluang pasar secara lebih cerdas, cepat, dan akurat. Saatnya mengikuti insting tepat dan mendarat di lokasi paling menguntungkan. 🐱
             </p>
         </section>
+
+        <!-- Primary Mode Switcher Cards (Horizontal Scroll-Snap on Mobile, 2-Col Grid on Desktop) -->
+        <div class="w-full max-w-5xl mx-auto">
+            <div id="modeCardsTrack" class="flex md:grid md:grid-cols-2 gap-3 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 py-1 no-scrollbar">
+                <!-- Card 1: Pemetaan Kompetitor -->
+                <button id="modeCompetitorBtn" type="button" data-mode="competitor" onclick="switchAppMode('competitor')" class="mode-card w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center text-left rounded-2xl p-4 sm:p-5 border-2 border-primary bg-surface-container-lowest shadow-[0_6px_20px_-6px_rgba(228,113,39,0.28)] ring-2 ring-primary/10 transition-all duration-200 cursor-pointer flex items-start gap-3.5">
+                    <div id="modeCompetitorIcon" class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm transition-colors">
+                        <span class="material-symbols-outlined text-2xl">travel_explore</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight">Pemetaan Kompetitor</span>
+                            <span id="modeCompetitorActiveBadge" class="text-[10px] font-bold uppercase tracking-wider bg-primary/15 text-primary px-2 py-0.5 rounded-full shrink-0">Aktif</span>
+                        </div>
+                        <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                            Cari jenis bisnis di kota tertentu untuk memetakan persebaran kompetitor, heatmap, rating &amp; ulasan.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Card 2: Cek Potensi Lokasi -->
+                <button id="modeSiteBtn" type="button" data-mode="site" onclick="switchAppMode('site')" class="mode-card w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center text-left rounded-2xl p-4 sm:p-5 border border-outline-variant/40 bg-surface-container-lowest/80 hover:border-primary/40 hover:bg-surface-container-lowest shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 cursor-pointer flex items-start gap-3.5">
+                    <div id="modeSiteIcon" class="w-11 h-11 rounded-xl bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-2xl">add_location_alt</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-sm sm:text-base font-extrabold text-on-surface tracking-tight truncate">Cek Potensi Lokasi</span>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-primary/15 text-primary px-1.5 py-0.5 rounded-md shrink-0">New</span>
+                            </div>
+                            <span id="modeSiteActiveBadge" class="hidden text-[10px] font-bold uppercase tracking-wider bg-primary/15 text-primary px-2 py-0.5 rounded-full shrink-0">Aktif</span>
+                        </div>
+                        <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                            Pilih titik alamat atau klik langsung di peta untuk membaca DNA area sekitar &amp; skor peluang 6 sektor usaha.
+                        </p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Mobile Swipe Dots & Hint -->
+            <div class="flex md:hidden items-center justify-center gap-2 mt-2.5">
+                <button id="modeDotCompetitor" type="button" aria-label="Mode Pemetaan Kompetitor" onclick="switchAppMode('competitor')" class="h-1.5 w-6 rounded-full bg-primary transition-all duration-200"></button>
+                <button id="modeDotSite" type="button" aria-label="Mode Cek Potensi Lokasi" onclick="switchAppMode('site')" class="h-1.5 w-1.5 rounded-full bg-outline-variant transition-all duration-200"></button>
+                <span class="text-[10px] font-medium text-on-surface-variant ml-1">Geser kartu untuk ganti mode</span>
+            </div>
+        </div>
+
+        <!-- MODE 1: COMPETITOR MAPPING (Existing) -->
+        <div id="competitorModeWrapper" class="flex flex-col gap-6">
 
         <!-- Search Console Card (Design System Layout) -->
         <div class="w-full max-w-5xl mx-auto bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 shadow-[0_2px_6px_rgba(0,0,0,0.02)] flex flex-col md:flex-row gap-4 items-end text-left relative z-10">
@@ -438,6 +568,186 @@
             </div>
 
         </div>
+        </div><!-- End MODE 1: competitorModeWrapper -->
+
+        <!-- MODE 2: SITE POTENTIAL / REVERSE LOCATION INTELLIGENCE -->
+        <div id="siteModeWrapper" class="hidden flex flex-col gap-6">
+
+            <!-- Site Search & Radius Console -->
+            <div class="w-full max-w-5xl mx-auto bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 shadow-[0_2px_6px_rgba(0,0,0,0.02)] flex flex-col md:flex-row gap-4 items-end text-left relative z-20">
+                <div class="flex-1 w-full relative" id="siteAddressCombobox">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">CARI ALAMAT / AREA (ATAU KLIK LANGSUNG DI PETA)</label>
+                    <div class="relative flex gap-2">
+                        <div class="relative flex-1">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50 pointer-events-none">location_searching</span>
+                            <input id="siteAddressInput" type="text" autocomplete="off" placeholder="Contoh: Jl. Kaliurang Sleman, RSUP Sardjito, Stasiun Tugu..." class="w-full bg-surface border border-outline-variant/50 rounded-xl py-3 pl-10 pr-10 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" />
+                            <button type="button" id="siteSearchAddressBtn" title="Cari Alamat (OSM Gratis)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary p-1 transition-colors">
+                                <span class="material-symbols-outlined text-lg">search</span>
+                            </button>
+                        </div>
+                        <button type="button" id="siteGeolocateBtn" title="Gunakan Lokasi Saya Saat Ini" class="px-3.5 py-3 bg-surface border border-outline-variant/50 hover:border-primary hover:text-primary text-on-surface-variant rounded-xl transition-all flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-xl">my_location</span>
+                        </button>
+                    </div>
+                    <!-- Address Autocomplete Dropdown -->
+                    <div id="siteAddressDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border border-outline-variant/40 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto custom-scrollbar divide-y divide-outline-variant/10">
+                    </div>
+                </div>
+
+                <div class="w-full md:w-52">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">RADIUS ANALISIS</label>
+                    <div class="relative">
+                        <select id="siteRadiusSelect" class="w-full bg-surface border border-outline-variant/50 rounded-xl py-3 pl-4 pr-10 text-sm text-on-surface appearance-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
+                            <option value="500">500 m (Jalan Kaki)</option>
+                            <option value="1000" selected>1 km (Lingkungan)</option>
+                            <option value="2000">2 km (Area Luas)</option>
+                        </select>
+                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50 pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <button id="analyzeSiteBtn" type="button" class="w-full md:w-auto bg-primary text-on-primary hover:bg-tertiary-container transition-all py-3 px-7 rounded-xl flex items-center justify-center gap-2 text-sm font-bold shadow-md hover:shadow-lg cursor-pointer shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">radar</span>
+                    <span>Analisis Potensi Titik</span>
+                </button>
+            </div>
+
+            <!-- Selected Pin Info Strip -->
+            <div class="w-full max-w-5xl mx-auto bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="material-symbols-outlined text-primary text-base shrink-0">push_pin</span>
+                    <span class="font-semibold text-on-surface shrink-0">Titik Pin:</span>
+                    <span id="sitePinAddressText" class="truncate text-on-surface-variant">Area Sekitar UGM / RSUP Dr. Sardjito, Sleman</span>
+                    <span id="sitePinCoordsText" class="font-mono text-[11px] bg-surface-container px-2 py-0.5 rounded-md text-on-surface-variant shrink-0">-7.7714, 110.3775</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="siteMetaBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed-variant"></span>
+                    <span class="text-[11px] text-outline hidden sm:inline">Tip: Klik peta atau seret pin oranye untuk geser lokasi</span>
+                </div>
+            </div>
+
+            <!-- Site Split Workspace (Interactive OSM Map + DNA & Sector Recommendations) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[620px]">
+
+                <!-- Left (7 cols): Interactive OSM Pin Map -->
+                <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl relative overflow-hidden shadow-[0px_2px_4px_rgba(0,0,0,0.02)] flex flex-col min-h-[500px]">
+                    <!-- Top Map Filter Overlay -->
+                    <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap justify-between items-start gap-2 pointer-events-none">
+                        <div id="siteMapFilterBar" class="hidden bg-white/95 backdrop-blur-md border border-outline-variant/30 rounded-xl p-1 flex flex-wrap gap-1 pointer-events-auto shadow-sm">
+                            <button type="button" data-filter="all" class="site-map-filter-btn px-2.5 py-1 bg-primary text-on-primary rounded-lg text-[11px] font-bold transition-all">Semua</button>
+                            <button type="button" data-filter="landmarks" class="site-map-filter-btn px-2.5 py-1 hover:bg-surface-container rounded-lg text-[11px] font-medium text-on-surface-variant transition-all">Landmark</button>
+                            <button type="button" data-filter="businesses" class="site-map-filter-btn px-2.5 py-1 hover:bg-surface-container rounded-lg text-[11px] font-medium text-on-surface-variant transition-all">Bisnis Eksisting</button>
+                        </div>
+                        <div class="bg-white/95 backdrop-blur-md border border-outline-variant/30 rounded-xl px-3 py-1.5 text-xs font-semibold text-on-surface flex items-center gap-1.5 pointer-events-auto shadow-sm ml-auto">
+                            <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+                            <span id="siteMapRadiusLabel">Radius 1 km</span>
+                        </div>
+                    </div>
+
+                    <!-- Site Leaflet Map -->
+                    <div id="siteMap" class="w-full h-full flex-grow rounded-2xl min-h-[500px]"></div>
+                </div>
+
+                <!-- Right (5 cols): Site Intelligence Results -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+
+                    <!-- Empty / Guide State (Before first scan) -->
+                    <div id="siteEmptyPanel" class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 text-center flex flex-col items-center justify-center flex-grow shadow-[0px_2px_4px_rgba(0,0,0,0.02)]">
+                        <lottie-player src="/static/CatHome.json" background="transparent" speed="1" style="width: 240px; height: 200px; margin-top: -15px; margin-bottom: -45px;" loop autoplay></lottie-player>
+                        <h3 class="text-lg font-bold text-on-surface relative z-10">Pilih Titik, Temukan Peluang Usahanya! 📍</h3>
+                        <p class="text-xs text-on-surface-variant leading-relaxed mt-1.5 max-w-sm relative z-10">
+                            Klik langsung di peta OSM sebelah kiri (atau cari alamat di atas), tentukan radius, lalu klik <strong class="text-primary">"Analisis Potensi Titik"</strong>. CATography akan membaca DNA lingkungan sekitar & menghitung peluang 6 sektor usaha!
+                        </p>
+
+                        <!-- Quick Sample Locations -->
+                        <div class="mt-5 w-full border-t border-outline-variant/20 pt-4 relative z-10">
+                            <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2.5">Atau Coba Titik Contoh:</p>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" onclick="applySitePreset(-7.7714, 110.3775, 'Sekitar UGM & RSUP Dr. Sardjito, Sleman', 'Kabupaten Sleman')" class="px-3 py-1.5 bg-surface-container-low hover:bg-primary-fixed/40 hover:text-primary border border-outline-variant/40 rounded-lg text-xs font-semibold text-on-surface transition-all cursor-pointer">
+                                    🎓 UGM & RS Sardjito
+                                </button>
+                                <button type="button" onclick="applySitePreset(-6.2185, 106.8206, 'Koridor Sudirman / Setiabudi, Jakarta Selatan', 'Kota Jakarta Selatan')" class="px-3 py-1.5 bg-surface-container-low hover:bg-primary-fixed/40 hover:text-primary border border-outline-variant/40 rounded-lg text-xs font-semibold text-on-surface transition-all cursor-pointer">
+                                    🏢 Sudirman Jakarta
+                                </button>
+                                <button type="button" onclick="applySitePreset(-6.8915, 107.6107, 'Sekitar ITB & Dago, Bandung', 'Kota Bandung')" class="px-3 py-1.5 bg-surface-container-low hover:bg-primary-fixed/40 hover:text-primary border border-outline-variant/40 rounded-lg text-xs font-semibold text-on-surface transition-all cursor-pointer">
+                                    ☕ Dago / ITB Bandung
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Panel (Hidden until analyzed) -->
+                    <div id="siteResultsPanel" class="hidden flex flex-col gap-5">
+
+                        <!-- Card 1: Profil DNA Lokasi -->
+                        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-[0px_2px_4px_rgba(0,0,0,0.02)]">
+                            <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-outline-variant/20">
+                                <div>
+                                    <span class="text-[10px] font-bold text-primary uppercase tracking-wider">Profil DNA Lokasi (Kategori Google)</span>
+                                    <h3 id="siteDnaSummary" class="text-sm font-bold text-on-surface mt-0.5 leading-snug">Memuat DNA area...</h3>
+                                </div>
+                                <button type="button" id="refreshSiteBtn" title="Scan ulang langsung ke Google (abaikan cache)" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors shrink-0">
+                                    <span class="material-symbols-outlined text-lg">refresh</span>
+                                </button>
+                            </div>
+                            <div id="siteDnaBars" class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- Card 2: Ranking Peluang Sektor Usaha -->
+                        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-[0px_2px_4px_rgba(0,0,0,0.02)] flex flex-col">
+                            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-outline-variant/20">
+                                <div>
+                                    <h3 class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-primary text-lg">workspace_premium</span>
+                                        <span>Rekomendasi Sektor Usaha</span>
+                                    </h3>
+                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Skor = Demand Lingkungan − Penalti Kompetitor + Bonus Celah Pasar</p>
+                                </div>
+                            </div>
+                            <div id="siteRecommendationsList" class="space-y-3 max-h-[440px] overflow-y-auto custom-scrollbar pr-1"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Section: Nearby Landmarks & Existing Businesses Table -->
+            <div id="sitePoiTableSection" class="hidden bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-[0px_2px_4px_rgba(0,0,0,0.02)] flex flex-col gap-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-outline-variant/20">
+                    <div>
+                        <h3 class="text-base font-bold text-on-surface flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-xl">place</span>
+                            <span>Daftar Area Menarik & Bisnis Sekitar</span>
+                        </h3>
+                        <p id="sitePoiSub" class="text-xs text-on-surface-variant mt-0.5">Klik baris untuk menyorot titik di peta.</p>
+                    </div>
+                    <div class="inline-flex bg-surface-container-low border border-outline-variant/30 rounded-xl p-1 gap-1">
+                        <button type="button" id="siteTabLandmarksBtn" onclick="switchSitePoiTab('landmarks')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-on-primary transition-all cursor-pointer">
+                            Landmark Pemicu (<span id="siteLandmarkCountBadge">0</span>)
+                        </button>
+                        <button type="button" id="siteTabBusinessesBtn" onclick="switchSitePoiTab('businesses')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer">
+                            Bisnis Eksisting (<span id="siteBusinessCountBadge">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider border-b border-outline-variant/30">
+                                <th class="pb-3 px-3">Nama Tempat</th>
+                                <th class="pb-3 px-3">Kategori Google</th>
+                                <th class="pb-3 px-3">Jarak dari Pin</th>
+                                <th class="pb-3 px-3">Alamat</th>
+                                <th class="pb-3 px-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sitePoiTableBody" class="text-xs text-on-surface divide-y divide-outline-variant/20"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- End MODE 2: siteModeWrapper -->
 
     </main>
 
@@ -574,7 +884,51 @@
 
             toggleHistoryModalBtn.addEventListener('click', () => historyModal.classList.remove('hidden'));
             closeHistoryModalBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+
+            initSiteModeControls();
+            initModeCardsCarousel();
+            initSplashScreen();
         });
+
+        // Splash Screen Controller
+        let splashDismissed = false;
+        let splashTimer = null;
+
+        function dismissSplash() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            clearTimeout(splashTimer);
+            const splash = document.getElementById('splashScreen');
+            if (!splash) return;
+            splash.classList.add('splash-exit');
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 520);
+        }
+
+        function initSplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            if (!splash) return;
+
+            let started = false;
+            const startReveal = () => {
+                if (started) return;
+                started = true;
+                splash.classList.add('splash-ready');
+                splashTimer = setTimeout(dismissSplash, 1750);
+            };
+
+            // Wait for webfonts (Outfit, Inter, Material Symbols) to finish loading first,
+            // with a short 800ms safety fallback so slow networks never hang.
+            if (document.fonts && document.fonts.ready) {
+                Promise.race([
+                    document.fonts.ready,
+                    new Promise(resolve => setTimeout(resolve, 800))
+                ]).then(startReveal);
+            } else {
+                startReveal();
+            }
+        }
 
         // Searchable Region Combobox
         let allRegions = [];
@@ -1264,6 +1618,663 @@
             const activeBtn = document.querySelector('.nav-item.text-primary') || document.getElementById('navMapBtn');
             updateNavIndicator(activeBtn);
         });
+
+        // ============================================================
+        // MODE 2: SITE POTENTIAL (REVERSE LOCATION INTELLIGENCE)
+        // ============================================================
+        let currentAppMode = 'competitor';
+        let siteMap = null;
+        let sitePinMarker = null;
+        let siteRadiusCircle = null;
+        let sitePoiLayer = null;
+        let sitePinLat = -7.7714;
+        let sitePinLng = 110.3775;
+        let siteCityRegion = 'Kabupaten Sleman';
+        let siteLastData = null;
+        let siteActiveMapFilter = 'all';
+        let siteActivePoiTab = 'landmarks';
+        let siteMarkerById = {};
+        let siteGeocodeTimer = null;
+        let isProgrammaticModeScroll = false;
+        let modeScrollTimeout = null;
+
+        function switchAppMode(mode, options = {}) {
+            const fromScroll = Boolean(options.fromScroll);
+            currentAppMode = mode;
+
+            const compCard = document.getElementById('modeCompetitorBtn');
+            const siteCard = document.getElementById('modeSiteBtn');
+            const compIcon = document.getElementById('modeCompetitorIcon');
+            const siteIcon = document.getElementById('modeSiteIcon');
+            const compBadge = document.getElementById('modeCompetitorActiveBadge');
+            const siteBadge = document.getElementById('modeSiteActiveBadge');
+            const compDot = document.getElementById('modeDotCompetitor');
+            const siteDot = document.getElementById('modeDotSite');
+            const compWrap = document.getElementById('competitorModeWrapper');
+            const siteWrap = document.getElementById('siteModeWrapper');
+
+            const activeCardClass = 'mode-card w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center text-left rounded-2xl p-4 sm:p-5 border-2 border-primary bg-surface-container-lowest shadow-[0_6px_20px_-6px_rgba(228,113,39,0.28)] ring-2 ring-primary/10 transition-all duration-200 cursor-pointer flex items-start gap-3.5';
+            const inactiveCardClass = 'mode-card w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-center text-left rounded-2xl p-4 sm:p-5 border border-outline-variant/40 bg-surface-container-lowest/80 hover:border-primary/40 hover:bg-surface-container-lowest shadow-[0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-200 cursor-pointer flex items-start gap-3.5';
+            const activeIconClass = 'w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm transition-colors';
+            const inactiveIconClass = 'w-11 h-11 rounded-xl bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 transition-colors';
+
+            if (mode === 'site') {
+                compWrap.classList.add('hidden');
+                siteWrap.classList.remove('hidden');
+
+                siteCard.className = activeCardClass;
+                compCard.className = inactiveCardClass;
+                if (siteIcon) siteIcon.className = activeIconClass;
+                if (compIcon) compIcon.className = inactiveIconClass;
+                if (siteBadge) siteBadge.classList.remove('hidden');
+                if (compBadge) compBadge.classList.add('hidden');
+                if (siteDot) siteDot.className = 'h-1.5 w-6 rounded-full bg-primary transition-all duration-200';
+                if (compDot) compDot.className = 'h-1.5 w-1.5 rounded-full bg-outline-variant transition-all duration-200';
+
+                if (!siteMap) {
+                    initSiteMap();
+                }
+                setTimeout(() => {
+                    if (siteMap) siteMap.invalidateSize();
+                }, 150);
+            } else {
+                siteWrap.classList.add('hidden');
+                compWrap.classList.remove('hidden');
+
+                compCard.className = activeCardClass;
+                siteCard.className = inactiveCardClass;
+                if (compIcon) compIcon.className = activeIconClass;
+                if (siteIcon) siteIcon.className = inactiveIconClass;
+                if (compBadge) compBadge.classList.remove('hidden');
+                if (siteBadge) siteBadge.classList.add('hidden');
+                if (compDot) compDot.className = 'h-1.5 w-6 rounded-full bg-primary transition-all duration-200';
+                if (siteDot) siteDot.className = 'h-1.5 w-1.5 rounded-full bg-outline-variant transition-all duration-200';
+
+                setTimeout(() => {
+                    if (map) map.invalidateSize();
+                }, 150);
+            }
+
+            // Smoothly scroll the clicked card into center on mobile horizontal carousel
+            if (!fromScroll) {
+                const track = document.getElementById('modeCardsTrack');
+                const targetCard = mode === 'site' ? siteCard : compCard;
+                if (track && targetCard && track.scrollWidth > track.clientWidth + 10) {
+                    isProgrammaticModeScroll = true;
+                    const targetLeft = targetCard.offsetLeft - (track.clientWidth - targetCard.clientWidth) / 2;
+                    track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+                    clearTimeout(modeScrollTimeout);
+                    modeScrollTimeout = setTimeout(() => {
+                        isProgrammaticModeScroll = false;
+                    }, 450);
+                }
+            }
+        }
+
+        function initModeCardsCarousel() {
+            const track = document.getElementById('modeCardsTrack');
+            if (!track) return;
+
+            let debounceTimer = null;
+            track.addEventListener('scroll', () => {
+                if (isProgrammaticModeScroll) return;
+                if (track.scrollWidth <= track.clientWidth + 10) return;
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const cards = track.querySelectorAll('.mode-card');
+                    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+                    let closestMode = currentAppMode;
+                    let minDist = Infinity;
+
+                    cards.forEach(card => {
+                        const cardCenter = card.offsetLeft + card.clientWidth / 2;
+                        const dist = Math.abs(cardCenter - trackCenter);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closestMode = card.dataset.mode;
+                        }
+                    });
+
+                    if (closestMode && closestMode !== currentAppMode) {
+                        switchAppMode(closestMode, { fromScroll: true });
+                    }
+                }, 80);
+            }, { passive: true });
+        }
+
+        function initSiteMap() {
+            siteMap = L.map('siteMap', {
+                center: [sitePinLat, sitePinLng],
+                zoom: 15,
+                zoomControl: true
+            });
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+            }).addTo(siteMap);
+
+            sitePoiLayer = L.layerGroup().addTo(siteMap);
+
+            const mainPinIcon = L.divIcon({
+                className: '',
+                html: `<div class="site-pin-marker"><span class="material-symbols-outlined text-xl">pets</span></div>`,
+                iconSize: [38, 38],
+                iconAnchor: [19, 19]
+            });
+
+            sitePinMarker = L.marker([sitePinLat, sitePinLng], {
+                draggable: true,
+                icon: mainPinIcon,
+                zIndexOffset: 1000
+            }).addTo(siteMap);
+
+            sitePinMarker.bindTooltip('Titik Lokasi Target (Seret untuk pindah)', {
+                direction: 'top',
+                offset: [0, -20]
+            });
+
+            const radius = parseInt(document.getElementById('siteRadiusSelect').value, 10) || 1000;
+            siteRadiusCircle = L.circle([sitePinLat, sitePinLng], {
+                radius: radius,
+                color: '#e47127',
+                weight: 2,
+                fillColor: '#e47127',
+                fillOpacity: 0.12
+            }).addTo(siteMap);
+
+            sitePinMarker.on('dragend', (e) => {
+                const pos = e.target.getLatLng();
+                setSitePin(pos.lat, pos.lng, true, false);
+            });
+
+            siteMap.on('click', (e) => {
+                setSitePin(e.latlng.lat, e.latlng.lng, true, false);
+            });
+
+            setTimeout(() => {
+                siteMap.invalidateSize();
+                siteMap.fitBounds(siteRadiusCircle.getBounds(), { padding: [24, 24] });
+            }, 200);
+        }
+
+        function setSitePin(lat, lng, shouldReverseGeocode = true, panMap = true) {
+            sitePinLat = parseFloat(lat);
+            sitePinLng = parseFloat(lng);
+
+            const coordsEl = document.getElementById('sitePinCoordsText');
+            if (coordsEl) {
+                coordsEl.innerText = `${sitePinLat.toFixed(4)}, ${sitePinLng.toFixed(4)}`;
+            }
+
+            if (sitePinMarker) {
+                sitePinMarker.setLatLng([sitePinLat, sitePinLng]);
+            }
+            const radius = parseInt(document.getElementById('siteRadiusSelect').value, 10) || 1000;
+            if (siteRadiusCircle) {
+                siteRadiusCircle.setLatLng([sitePinLat, sitePinLng]);
+                siteRadiusCircle.setRadius(radius);
+            }
+            if (panMap && siteMap && siteRadiusCircle) {
+                siteMap.fitBounds(siteRadiusCircle.getBounds(), { padding: [24, 24], maxZoom: 16 });
+            }
+
+            if (shouldReverseGeocode) {
+                fetchReverseGeocode(sitePinLat, sitePinLng);
+            }
+        }
+
+        async function fetchReverseGeocode(lat, lng) {
+            const addrEl = document.getElementById('sitePinAddressText');
+            if (addrEl) addrEl.innerText = 'Mendeteksi nama area...';
+            try {
+                const res = await fetch(`/api/reverse_geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+                const data = await res.json();
+                if (data.success && addrEl) {
+                    addrEl.innerText = data.short_name || data.display_name;
+                    if (data.city_region) siteCityRegion = data.city_region;
+                }
+            } catch (e) {
+                if (addrEl) addrEl.innerText = `Koordinat ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            }
+        }
+
+        function applySitePreset(lat, lng, label, cityRegion) {
+            siteCityRegion = cityRegion || '';
+            const addrEl = document.getElementById('sitePinAddressText');
+            const inputEl = document.getElementById('siteAddressInput');
+            if (addrEl) addrEl.innerText = label;
+            if (inputEl) inputEl.value = label;
+            setSitePin(lat, lng, false, true);
+            runSiteAnalysis(false);
+        }
+
+        function initSiteModeControls() {
+            const addrInput = document.getElementById('siteAddressInput');
+            const addrDropdown = document.getElementById('siteAddressDropdown');
+            const searchAddrBtn = document.getElementById('siteSearchAddressBtn');
+            const geolocateBtn = document.getElementById('siteGeolocateBtn');
+            const radiusSelect = document.getElementById('siteRadiusSelect');
+            const analyzeBtn = document.getElementById('analyzeSiteBtn');
+            const refreshBtn = document.getElementById('refreshSiteBtn');
+
+            if (!addrInput) return;
+
+            const performGeocode = async () => {
+                const q = addrInput.value.trim();
+                if (q.length < 2) {
+                    addrDropdown.classList.add('hidden');
+                    return;
+                }
+                addrDropdown.classList.remove('hidden');
+                addrDropdown.innerHTML = `<div class="p-3 text-xs text-on-surface-variant text-center">Mencari alamat di OpenStreetMap...</div>`;
+
+                try {
+                    const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+                    const data = await res.json();
+                    const results = data.results || [];
+                    if (results.length === 0) {
+                        addrDropdown.innerHTML = `<div class="p-3 text-xs text-on-surface-variant text-center">Alamat "${escapeHtml(q)}" tidak ditemukan. Coba ketik nama jalan/kecamatan atau klik langsung di peta.</div>`;
+                        return;
+                    }
+                    addrDropdown.innerHTML = results.map((r, idx) => `
+                        <div class="site-geo-item px-3.5 py-2.5 hover:bg-surface-container cursor-pointer transition-colors flex items-start gap-2.5" data-idx="${idx}">
+                            <span class="material-symbols-outlined text-primary text-base shrink-0 mt-0.5">location_on</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-on-surface truncate">${escapeHtml(r.name)}</div>
+                                <div class="text-[11px] text-on-surface-variant line-clamp-2">${escapeHtml(r.display_name)}</div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    addrDropdown.querySelectorAll('.site-geo-item').forEach(el => {
+                        el.addEventListener('click', () => {
+                            const picked = results[parseInt(el.dataset.idx, 10)];
+                            addrInput.value = picked.name;
+                            document.getElementById('sitePinAddressText').innerText = picked.display_name;
+                            if (picked.city_region) siteCityRegion = picked.city_region;
+                            addrDropdown.classList.add('hidden');
+                            setSitePin(picked.lat, picked.lng, false, true);
+                        });
+                    });
+                } catch (err) {
+                    addrDropdown.innerHTML = `<div class="p-3 text-xs text-error text-center">Gagal mencari alamat. Coba klik langsung di peta.</div>`;
+                }
+            };
+
+            addrInput.addEventListener('input', () => {
+                clearTimeout(siteGeocodeTimer);
+                if (addrInput.value.trim().length < 3) {
+                    addrDropdown.classList.add('hidden');
+                    return;
+                }
+                siteGeocodeTimer = setTimeout(performGeocode, 500);
+            });
+
+            addrInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(siteGeocodeTimer);
+                    performGeocode();
+                } else if (e.key === 'Escape') {
+                    addrDropdown.classList.add('hidden');
+                }
+            });
+
+            searchAddrBtn.addEventListener('click', () => {
+                clearTimeout(siteGeocodeTimer);
+                performGeocode();
+            });
+
+            document.addEventListener('click', (e) => {
+                const box = document.getElementById('siteAddressCombobox');
+                if (box && !box.contains(e.target)) {
+                    addrDropdown.classList.add('hidden');
+                }
+            });
+
+            geolocateBtn.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    alert('Browser Anda tidak mendukung deteksi lokasi otomatis.');
+                    return;
+                }
+                geolocateBtn.disabled = true;
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        geolocateBtn.disabled = false;
+                        setSitePin(pos.coords.latitude, pos.coords.longitude, true, true);
+                    },
+                    (err) => {
+                        geolocateBtn.disabled = false;
+                        alert('Tidak dapat mengakses lokasi Anda: ' + err.message);
+                    },
+                    { enableHighAccuracy: true, timeout: 8000 }
+                );
+            });
+
+            radiusSelect.addEventListener('change', () => {
+                const rad = parseInt(radiusSelect.value, 10) || 1000;
+                const label = rad >= 1000 ? `${rad / 1000} km` : `${rad} m`;
+                document.getElementById('siteMapRadiusLabel').innerText = `Radius ${label}`;
+                if (siteRadiusCircle && siteMap) {
+                    siteRadiusCircle.setRadius(rad);
+                    siteMap.fitBounds(siteRadiusCircle.getBounds(), { padding: [24, 24], maxZoom: 16 });
+                }
+            });
+
+            analyzeBtn.addEventListener('click', () => runSiteAnalysis(false));
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', () => runSiteAnalysis(true));
+            }
+
+            document.querySelectorAll('.site-map-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    siteActiveMapFilter = btn.dataset.filter;
+                    document.querySelectorAll('.site-map-filter-btn').forEach(b => {
+                        if (b === btn) {
+                            b.className = 'site-map-filter-btn px-2.5 py-1 bg-primary text-on-primary rounded-lg text-[11px] font-bold transition-all';
+                        } else {
+                            b.className = 'site-map-filter-btn px-2.5 py-1 hover:bg-surface-container rounded-lg text-[11px] font-medium text-on-surface-variant transition-all';
+                        }
+                    });
+                    renderSiteMarkers();
+                });
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDistance(meters) {
+            if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km`;
+            return `${meters} m`;
+        }
+
+        async function runSiteAnalysis(forceRefresh = false) {
+            const radius = parseInt(document.getElementById('siteRadiusSelect').value, 10) || 1000;
+            warningBanner.style.display = 'none';
+            showProgress(
+                'Miaw! Memindai Lingkungan Sekitar Pin...',
+                `Mencari rumah sakit, sekolah, kantor & bisnis dalam radius ${formatDistance(radius)}... 🐾`,
+                false
+            );
+
+            try {
+                const res = await fetch('/api/analyze_site', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        lat: sitePinLat,
+                        lng: sitePinLng,
+                        radius: radius,
+                        force_refresh: forceRefresh
+                    })
+                });
+                const data = await res.json();
+                hideProgress();
+
+                if (data.error) {
+                    warningBannerText.innerText = data.error;
+                    warningBanner.style.display = 'flex';
+                    return;
+                }
+
+                siteLastData = data;
+                renderSiteResults(data);
+            } catch (err) {
+                hideProgress();
+                warningBannerText.innerText = 'Gagal terhubung ke server: ' + err.message;
+                warningBanner.style.display = 'flex';
+            }
+        }
+
+        function renderSiteResults(data) {
+            document.getElementById('siteEmptyPanel').classList.add('hidden');
+            document.getElementById('siteResultsPanel').classList.remove('hidden');
+            document.getElementById('siteMapFilterBar').classList.remove('hidden');
+            document.getElementById('sitePoiTableSection').classList.remove('hidden');
+
+            // Meta badge
+            const metaBadge = document.getElementById('siteMetaBadge');
+            const meta = data.meta || {};
+            metaBadge.classList.remove('hidden');
+            metaBadge.innerText = meta.cached
+                ? `Cache 24j • 0 API Call • ${meta.total_landmarks} Landmark, ${meta.total_businesses} Bisnis`
+                : `Live Pro SKU • ${meta.api_calls_used} Calls • ${meta.total_landmarks} Landmark, ${meta.total_businesses} Bisnis`;
+
+            // 1. DNA Summary & Horizontal Bars
+            document.getElementById('siteDnaSummary').innerText = data.dna.summary;
+            const dnaBarsEl = document.getElementById('siteDnaBars');
+            dnaBarsEl.innerHTML = data.dna.categories.map(cat => {
+                const nearestHtml = cat.nearest
+                    ? `<span class="text-[11px] text-on-surface-variant truncate">Terdekat: ${escapeHtml(cat.nearest.name)} (${formatDistance(cat.nearest.distance_m)})</span>`
+                    : `<span class="text-[11px] text-outline">Tidak terdeteksi di radius ini</span>`;
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs gap-2">
+                            <div class="flex items-center gap-1.5 font-semibold text-on-surface">
+                                <span class="material-symbols-outlined text-base" style="color:${cat.color}">${cat.icon}</span>
+                                <span>${escapeHtml(cat.label)}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">${cat.count} titik</span>
+                            </div>
+                            <span class="font-bold text-on-surface">${cat.percentage}%</span>
+                        </div>
+                        <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width:${cat.percentage}%; background-color:${cat.color};"></div>
+                        </div>
+                        <div class="flex justify-between items-center">${nearestHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Business Sector Recommendation Cards
+            const toneStyles = {
+                emerald: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', score: 'text-emerald-700 bg-emerald-50 border-emerald-200', dot: '🟢' },
+                blue:    { badge: 'bg-blue-100 text-blue-800 border-blue-200', score: 'text-blue-700 bg-blue-50 border-blue-200', dot: '🔵' },
+                amber:   { badge: 'bg-amber-100 text-amber-800 border-amber-200', score: 'text-amber-700 bg-amber-50 border-amber-200', dot: '🟡' },
+                slate:   { badge: 'bg-slate-100 text-slate-600 border-slate-200', score: 'text-slate-600 bg-slate-50 border-slate-200', dot: '⚪' }
+            };
+
+            const recListEl = document.getElementById('siteRecommendationsList');
+            recListEl.innerHTML = data.recommendations.map((rec, idx) => {
+                const st = toneStyles[rec.status_tone] || toneStyles.slate;
+                const rankBadge = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                const gapHtml = rec.gap_bonus > 0
+                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Bonus Celah +${rec.gap_bonus}</span>`
+                    : '';
+                const reasonsHtml = (rec.reasons || []).map(r => `<li class="flex items-start gap-1.5"><span class="text-primary mt-0.5">•</span><span>${escapeHtml(r)}</span></li>`).join('');
+
+                return `
+                    <div class="p-4 bg-surface-container-low/70 border border-outline-variant/30 rounded-xl space-y-2.5 hover:border-primary/40 transition-all">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-base shrink-0">${rankBadge}</span>
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color:${rec.color}1A; color:${rec.color};">
+                                    <span class="material-symbols-outlined text-lg">${rec.icon}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-bold text-on-surface truncate">${escapeHtml(rec.label)}</div>
+                                    <div class="text-[11px] text-on-surface-variant truncate">${escapeHtml(rec.label_id)}</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="text-sm font-black px-2.5 py-0.5 rounded-lg border ${st.score}">${rec.score}<span class="text-[10px] font-medium">/100</span></span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${st.badge}">${st.dot} ${escapeHtml(rec.status_label)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Transparent Formula Breakdown -->
+                        <div class="flex flex-wrap gap-1.5 text-[10px]">
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-outline-variant/30 text-on-surface-variant font-semibold">Demand: <strong class="text-on-surface">${rec.demand_score}</strong></span>
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-outline-variant/30 text-on-surface-variant font-semibold">Kompetitor: <strong class="text-on-surface">${rec.competitor_count}</strong> (−${rec.competition_penalty})</span>
+                            ${gapHtml}
+                        </div>
+
+                        <ul class="text-[11px] text-on-surface-variant space-y-1 leading-relaxed">${reasonsHtml}</ul>
+
+                        <div class="flex justify-end pt-0.5">
+                            <button type="button" onclick="jumpToCompetitorMode('${escapeHtml(rec.search_keyword)}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-tertiary-container hover:underline cursor-pointer">
+                                <span>Cek Kompetitor ${escapeHtml(rec.label)} di Tab Pemetaan</span>
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. Counts & Map Markers & Table
+            document.getElementById('siteLandmarkCountBadge').innerText = data.landmarks.length;
+            document.getElementById('siteBusinessCountBadge').innerText = data.existing_businesses.length;
+
+            renderSiteMarkers();
+            renderSitePoiTable();
+
+            if (siteMap && siteRadiusCircle) {
+                siteMap.fitBounds(siteRadiusCircle.getBounds(), { padding: [24, 24], maxZoom: 16 });
+            }
+        }
+
+        function renderSiteMarkers() {
+            if (!sitePoiLayer || !siteLastData) return;
+            sitePoiLayer.clearLayers();
+            siteMarkerById = {};
+
+            const showLandmarks = siteActiveMapFilter === 'all' || siteActiveMapFilter === 'landmarks';
+            const showBusinesses = siteActiveMapFilter === 'all' || siteActiveMapFilter === 'businesses';
+
+            if (showLandmarks) {
+                siteLastData.landmarks.forEach(item => {
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div class="site-poi-marker" style="background-color:${item.color};"><span class="material-symbols-outlined" style="font-size:15px;">${item.icon}</span></div>`,
+                        iconSize: [28, 28],
+                        iconAnchor: [14, 14]
+                    });
+                    const m = L.marker([item.lat, item.lng], { icon });
+                    m.bindPopup(`
+                        <div style="font-family:'Inter',sans-serif; width:220px;">
+                            <div style="font-size:10px; font-weight:700; color:${item.color}; text-transform:uppercase; margin-bottom:2px;">Landmark • ${escapeHtml(item.category_label)}</div>
+                            <h4 style="margin:0 0 4px 0; font-size:13px; font-weight:700; color:#191c1e;">${escapeHtml(item.name)}</h4>
+                            <p style="margin:0 0 6px 0; font-size:11px; color:#41493e;">${escapeHtml(item.address)}</p>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="background:#f2f4f6; color:#191c1e; padding:2px 6px; border-radius:4px; font-weight:700; font-size:10px;">📏 ${formatDistance(item.distance_m)}</span>
+                                <a href="${item.maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:600; color:#e47127; text-decoration:none;">Google Maps ↗</a>
+                            </div>
+                        </div>
+                    `);
+                    sitePoiLayer.addLayer(m);
+                    siteMarkerById[item.place_id] = m;
+                });
+            }
+
+            if (showBusinesses) {
+                siteLastData.existing_businesses.forEach(item => {
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div class="site-biz-marker" style="border-color:${item.color}; color:${item.color};"><span class="material-symbols-outlined" style="font-size:12px;">${item.icon}</span></div>`,
+                        iconSize: [22, 22],
+                        iconAnchor: [11, 11]
+                    });
+                    const m = L.marker([item.lat, item.lng], { icon });
+                    m.bindPopup(`
+                        <div style="font-family:'Inter',sans-serif; width:220px;">
+                            <div style="font-size:10px; font-weight:700; color:${item.color}; text-transform:uppercase; margin-bottom:2px;">Eksisting • ${escapeHtml(item.sector_label)}</div>
+                            <h4 style="margin:0 0 4px 0; font-size:13px; font-weight:700; color:#191c1e;">${escapeHtml(item.name)}</h4>
+                            <p style="margin:0 0 6px 0; font-size:11px; color:#41493e;">${escapeHtml(item.address)}</p>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="background:#fff0e6; color:#c85a15; padding:2px 6px; border-radius:4px; font-weight:700; font-size:10px;">📏 ${formatDistance(item.distance_m)}</span>
+                                <a href="${item.maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:600; color:#e47127; text-decoration:none;">Google Maps ↗</a>
+                            </div>
+                        </div>
+                    `);
+                    sitePoiLayer.addLayer(m);
+                    siteMarkerById[item.place_id] = m;
+                });
+            }
+        }
+
+        function switchSitePoiTab(tab) {
+            siteActivePoiTab = tab;
+            const lmBtn = document.getElementById('siteTabLandmarksBtn');
+            const bzBtn = document.getElementById('siteTabBusinessesBtn');
+            if (tab === 'landmarks') {
+                lmBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-on-primary transition-all cursor-pointer';
+                bzBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer';
+            } else {
+                bzBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-on-primary transition-all cursor-pointer';
+                lmBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer';
+            }
+            renderSitePoiTable();
+        }
+
+        function renderSitePoiTable() {
+            if (!siteLastData) return;
+            const tbody = document.getElementById('sitePoiTableBody');
+            const items = siteActivePoiTab === 'landmarks' ? siteLastData.landmarks : siteLastData.existing_businesses;
+
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-on-surface-variant">Tidak ditemukan data di kategori ini untuk radius pilihan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => {
+                const catLabel = siteActivePoiTab === 'landmarks' ? item.category_label : item.sector_label;
+                return `
+                    <tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer" onclick="focusSitePoi('${escapeHtml(item.place_id)}', ${item.lat}, ${item.lng})">
+                        <td class="py-3 px-3 font-semibold text-on-surface">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background-color:${item.color}1A; color:${item.color};">
+                                    <span class="material-symbols-outlined text-base">${item.icon}</span>
+                                </div>
+                                <span class="truncate max-w-[220px]" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold" style="background-color:${item.color}15; color:${item.color};">
+                                ${escapeHtml(catLabel)}
+                            </span>
+                            <span class="text-[10px] text-outline ml-1">(${escapeHtml(item.primary_type)})</span>
+                        </td>
+                        <td class="py-3 px-3 font-bold text-on-surface">${formatDistance(item.distance_m)}</td>
+                        <td class="py-3 px-3 text-on-surface-variant max-w-[260px] truncate">${escapeHtml(item.address)}</td>
+                        <td class="py-3 px-3 text-right">
+                            <a href="${item.maps_url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-primary hover:text-tertiary-container font-semibold text-xs hover:underline">
+                                <span>Maps</span>
+                                <span class="material-symbols-outlined text-sm">open_in_new</span>
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function focusSitePoi(placeId, lat, lng) {
+            if (!siteMap) return;
+            siteMap.setView([lat, lng], 17);
+            const marker = siteMarkerById[placeId];
+            if (marker) {
+                marker.openPopup();
+            }
+            document.getElementById('siteMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function jumpToCompetitorMode(keyword) {
+            searchQueryInput.value = keyword;
+            if (siteCityRegion) {
+                daerahInput.value = siteCityRegion;
+            }
+            switchAppMode('competitor');
+            updateMapStatus('Siap Dicari');
+            searchQueryInput.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     </script>
 </body>
 </html>
